@@ -107,3 +107,10 @@ export function playTalk(audio) {
   tone(audio, 520, 0.1, 'sine', 0.05);
   tone(audio, 640, 0.12, 'sine', 0.04, 0.08);
 }
+
+export function playUntie(audio) {
+  // A low wooden creak as the mooring rope comes free.
+  tone(audio, 180, 0.5, 'sawtooth', 0.05);
+  tone(audio, 140, 0.6, 'sawtooth', 0.04, 0.12);
+  tone(audio, 520, 0.2, 'sine', 0.05, 0.3);
+}

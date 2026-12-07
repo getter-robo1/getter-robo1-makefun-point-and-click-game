@@ -44,6 +44,10 @@ export function miraLines() {
     matchesOnBram: 'Bram: Keep them, Mira. I gave you those matches for the lantern, not for me.',
     oilOnLanternDone: 'Mira: Already oiled. It is the flame we are waiting for now.',
     matchesOnLanternDry: 'Mira: A match alone will not catch on a dry wick. Oil first.',
+    ropeBefore: 'Mira: The ferry is tied fast. She sails when the lantern burns.',
+    ropeUntied: 'Mira: The rope comes free — the ferry is away!',
+    itemOnRope: 'Mira: No — the rope answers to hands, not to that.',
+    lighthouse: 'Mira: The old lighthouse has stood dark for years. That is why this little lantern matters so much tonight.',
     walkHint: 'Mira: (Click a glowing ring to walk over and use it.)',
   };
 }

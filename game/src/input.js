@@ -21,7 +21,7 @@ export function attachInput(canvas, game) {
   const input = game.input;
   const updateHover = (pos) => {
     input.mouse = pos;
-    input.hovered = pos.y < STRIP.y ? hotspotAt(pos.x, pos.y) : null;
+    input.hovered = pos.y < STRIP.y ? hotspotAt(pos.x, pos.y, game.flags) : null;
     input.hoveredItem = pos.y >= STRIP.y ? itemAt(pos.x, pos.y, game.inv) : null;
     // The cursor says what answers back: pointer over anything usable.
     canvas.style.cursor = input.hovered || input.hoveredItem ? 'pointer' : 'default';
@@ -40,13 +40,15 @@ export function attachInput(canvas, game) {
       }
       return;
     }
+    // While the ferry sails away, the ending plays out — no more clicks.
+    if (game.flags.sailing) return;
     // Inventory first: picking an item selects it.
     if (pos.y >= STRIP.y) {
       const item = itemAt(pos.x, pos.y, game.inv);
       if (item) selectItem(game.inv, item.id);
       return;
     }
-    const hotspot = hotspotAt(pos.x, pos.y);
+    const hotspot = hotspotAt(pos.x, pos.y, game.flags);
     if (hotspot) {
       // Walk there, then use it — even if she is already walking elsewhere.
       game.mira.targetX = hotspot.standX;

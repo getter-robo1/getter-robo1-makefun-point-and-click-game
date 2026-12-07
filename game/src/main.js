@@ -7,7 +7,7 @@ import { attachInput } from './input.js';
 import { makeInventory } from './inventory.js';
 import { makeDialogue, say } from './dialogue.js';
 import { makeFlags, useHotspot, bramMood } from './puzzle.js';
-import { makeAudio, playPickup, playMatch, playHorn, playTalk, playStep } from './audio.js';
+import { makeAudio, playPickup, playMatch, playHorn, playTalk, playStep, playUntie } from './audio.js';
 import { drawHUD } from './render.js';
 
 const canvas = document.getElementById('game');
@@ -23,6 +23,7 @@ function newGame() {
     dialogue: makeDialogue(),
     input: null,
     audio: makeAudio(),
+    sailStart: 0,
   };
 }
 
@@ -36,6 +37,7 @@ game.reset = () => {
   game.flags = fresh.flags;
   game.inv = fresh.inv;
   game.dialogue = fresh.dialogue;
+  game.sailStart = 0;
   game.input.pending = null;
   game.input.hovered = null;
   say(game.dialogue, 'Mira', 'Evening on the pier. The lantern is dark — and the last ferry is waiting.', 9000);
@@ -51,6 +53,14 @@ window.__game = game;
 let lastT = performance.now();
 let lastStatus = '';
 let stepSoundAt = 0;
+
+// How far the ferry has sailed, 0 to 1 over SAIL_MS once untied.
+const SAIL_MS = 2600;
+function sailProgress(now) {
+  if (!game.flags.sailing) return 0;
+  if (game.sailStart === 0) game.sailStart = now;
+  return Math.min(1, (now - game.sailStart) / SAIL_MS);
+}
 
 function frame(now) {
   const dt = Math.min(50, now - lastT);
@@ -70,7 +80,9 @@ function frame(now) {
     const acted = useHotspot(game, hotspotId, used ? { id: used } : null);
     if (game.flags.lit && !before.lit) {
       playMatch(game.audio);
-      setTimeout(() => playHorn(game.audio), 500);
+    } else if (game.flags.sailing && !before.sailing) {
+      playUntie(game.audio);
+      setTimeout(() => playHorn(game.audio), 400);
     } else if ((game.flags.gotOil && !before.gotOil) || (game.flags.metBram && !before.metBram)) {
       playPickup(game.audio);
     } else if (hotspotId === 'bram') {
@@ -79,8 +91,14 @@ function frame(now) {
     void acted;
   }
 
+  // The ferry sails away once untied; the win panel follows her out.
+  const sail = sailProgress(now);
+  if (game.flags.sailing && !game.flags.won && sail >= 1) {
+    game.flags.won = true;
+  }
+
   ctx.clearRect(0, 0, W, H);
-  drawScene(ctx, now, game.flags.lit);
+  drawScene(ctx, now, game.flags.lit, sail, game.flags.untied);
   drawCharacters(ctx, game.mira, bramMood(game.flags), now);
   drawHUD(ctx, game, now);
 

@@ -9,7 +9,7 @@ const SKY_TOP = '#2b1d4e';
 const SKY_MID = '#7a3b6e';
 const SKY_LOW = '#e0784a';
 
-function sky(ctx) {
+function sky(ctx, t) {
   const g = ctx.createLinearGradient(0, 0, 0, HORIZON);
   g.addColorStop(0, SKY_TOP);
   g.addColorStop(0.55, SKY_MID);
@@ -39,6 +39,14 @@ function sky(ctx) {
     ctx.beginPath();
     ctx.ellipse(x, y, w / 2, 10, 0, 0, Math.PI * 2);
     ctx.fill();
+  }
+  // First stars, twinkling in the upper sky.
+  for (let i = 0; i < 22; i++) {
+    const sx = (i * 197) % W;
+    const sy = 12 + ((i * 89) % 120);
+    const tw = 0.35 + 0.3 * Math.sin(t * 0.0016 + i * 2.1);
+    ctx.fillStyle = `rgba(255, 244, 214, ${tw.toFixed(2)})`;
+    ctx.fillRect(sx, sy, 2, 2);
   }
 }
 
@@ -99,13 +107,27 @@ function sea(ctx, t) {
     const x = (i * 173) % W;
     ctx.fillRect(x, y, 40 + ((i * 29) % 50), 2);
   }
+  // Slow ripples drifting across the water.
+  ctx.strokeStyle = 'rgba(255, 220, 160, 0.22)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 5; i++) {
+    const rx = 240 + i * 190;
+    const ry = HORIZON + 30 + ((i * 53) % 120);
+    const rr = 18 + ((t * 0.02 + i * 40) % 46);
+    ctx.beginPath();
+    ctx.ellipse(rx, ry, rr, rr * 0.22, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 }
 
-function ferry(ctx, t) {
+function ferry(ctx, t, sail, untied) {
   // The last ferry, moored at the pier's end, waiting for its light.
+  // Once untied she sails away to the right, easing out over the sail.
   const bob = Math.sin(t * 0.0009) * 2;
+  const ease = sail * sail;
+  const dx = ease * 560;
   ctx.save();
-  ctx.translate(0, bob);
+  ctx.translate(dx, bob);
   ctx.fillStyle = '#3a2b4d';
   ctx.beginPath();
   ctx.moveTo(1010, 470);
@@ -127,13 +149,15 @@ function ferry(ctx, t) {
   ctx.lineTo(1141, 378);
   ctx.closePath();
   ctx.fill();
-  // Rope to the pier.
-  ctx.strokeStyle = '#c9a86a';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(1010, 478);
-  ctx.quadraticCurveTo(985, 500, 975, 540);
-  ctx.stroke();
+  // Rope to the pier — gone once Mira unties her.
+  if (!untied) {
+    ctx.strokeStyle = '#c9a86a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(1010, 478);
+    ctx.quadraticCurveTo(985, 500, 975, 540);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -187,12 +211,18 @@ function lanternPost(ctx, lit) {
   ctx.stroke();
   const lx = x - 52;
   if (lit) {
-    const glow = ctx.createRadialGradient(lx, 330, 6, lx, 330, 150);
-    glow.addColorStop(0, 'rgba(255, 214, 120, 0.85)');
-    glow.addColorStop(0.4, 'rgba(255, 180, 80, 0.30)');
+    // A wide golden glow, and warm light spilling onto the pier and water.
+    const glow = ctx.createRadialGradient(lx, 330, 6, lx, 330, 200);
+    glow.addColorStop(0, 'rgba(255, 214, 120, 0.9)');
+    glow.addColorStop(0.4, 'rgba(255, 180, 80, 0.38)');
     glow.addColorStop(1, 'rgba(255, 180, 80, 0)');
     ctx.fillStyle = glow;
-    ctx.fillRect(lx - 150, 180, 300, 300);
+    ctx.fillRect(lx - 200, 130, 400, 400);
+    const spill = ctx.createRadialGradient(lx, 620, 10, lx, 620, 260);
+    spill.addColorStop(0, 'rgba(255, 200, 110, 0.30)');
+    spill.addColorStop(1, 'rgba(255, 200, 110, 0)');
+    ctx.fillStyle = spill;
+    ctx.fillRect(lx - 260, 380, 520, 340);
   }
   ctx.fillStyle = '#241a30';
   ctx.fillRect(lx - 20, 306, 40, 8);
@@ -248,12 +278,26 @@ function crate(ctx) {
   ctx.stroke();
 }
 
-export function drawScene(ctx, t, lit) {
-  sky(ctx);
+function fireflies(ctx, t) {
+  // Fireflies drifting over the pier at dusk — the scene's ambient life.
+  for (let i = 0; i < 14; i++) {
+    const fx = 60 + ((i * 173) % 1160) + Math.sin(t * 0.0006 + i * 1.9) * 26;
+    const fy = 470 + ((i * 67) % 150) + Math.cos(t * 0.0008 + i * 2.7) * 14;
+    const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.0022 + i * 3.3));
+    ctx.fillStyle = `rgba(255, 233, 150, ${a.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(fx, fy, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+export function drawScene(ctx, t, lit, sail = 0, untied = false) {
+  sky(ctx, t);
   lighthouse(ctx);
   sea(ctx, t);
-  ferry(ctx, t);
+  ferry(ctx, t, sail, untied);
   pier(ctx);
   crate(ctx);
   lanternPost(ctx, lit);
+  fireflies(ctx, t);
 }

@@ -56,6 +56,8 @@ function wrapText(ctx, text, x, y, maxW, lh) {
 }
 
 function drawTooltip(ctx, game) {
+  // No tooltip over the win panel or while the ferry sails away.
+  if (game.flags.won || game.flags.sailing) return;
   const tip = tooltipFor(game);
   if (!tip) return;
   const { x, y } = game.input.mouse;
@@ -114,7 +116,7 @@ function drawWinPanel(ctx, game) {
 export function drawHUD(ctx, game, t) {
   drawObjective(ctx, game.flags);
   drawDialogue(ctx, game.dialogue);
-  drawHotspotMarkers(ctx, t, game.input.hovered, game.flags.lit);
+  drawHotspotMarkers(ctx, t, game.input.hovered, game.flags.lit, game.flags);
   drawInventory(ctx, game.inv);
   drawTooltip(ctx, game);
   if (game.flags.won) drawWinPanel(ctx, game);

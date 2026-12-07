@@ -1,4 +1,4 @@
-// hotspots.js — the three usable hotspots: what they are, where they are,
+// hotspots.js — the five usable hotspots: what they are, where they are,
 // what they look like when hovered, and what the cursor should say about them.
 export const HOTSPOTS = [
   {
@@ -23,18 +23,35 @@ export const HOTSPOTS = [
     x: 478, y: 520, w: 90, h: 105,
     standX: 620,
   },
+  {
+    id: 'rope',
+    label: 'Mooring Rope',
+    hint: 'The ferry is tied fast',
+    x: 940, y: 460, w: 90, h: 90,
+    standX: 900,
+  },
+  {
+    id: 'lighthouse',
+    label: 'Lighthouse',
+    hint: 'The old light on the headland',
+    x: 108, y: 160, w: 80, h: 130,
+    standX: 300,
+  },
 ];
 
-export function hotspotAt(px, py) {
+export function hotspotAt(px, py, flags) {
   for (const h of HOTSPOTS) {
+    // Once untied, the rope is gone with the ferry — nothing left to click.
+    if (h.id === 'rope' && flags && flags.untied) continue;
     if (px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h) return h;
   }
   return null;
 }
 
-export function drawHotspotMarkers(ctx, t, hovered, lit) {
+export function drawHotspotMarkers(ctx, t, hovered, lit, flags) {
   // A soft pulsing ring plus a floating label, so every hotspot looks usable.
   for (const h of HOTSPOTS) {
+    if (h.id === 'rope' && flags && flags.untied) continue;
     const cx = h.x + h.w / 2;
     const cy = h.y + h.h / 2;
     const pulse = 1 + Math.sin(t * 0.003 + cx) * 0.08;

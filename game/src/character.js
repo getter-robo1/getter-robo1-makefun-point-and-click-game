@@ -28,7 +28,7 @@ function drawMira(ctx, mira) {
   const legSwing = mira.walking ? Math.sin(mira.step) * 8 : 0;
   ctx.save();
   ctx.translate(x, y - bob);
-  ctx.scale(mira.facing, 1);
+  ctx.scale(1.15 * mira.facing, 1.15);
   // Legs.
   ctx.strokeStyle = '#2e2438';
   ctx.lineWidth = 7;
@@ -88,6 +88,7 @@ function drawBram(ctx, t, mood) {
   const sway = Math.sin(t * 0.001) * 1.5;
   ctx.save();
   ctx.translate(x + sway, y);
+  ctx.scale(1.15, 1.15);
   // Rod.
   ctx.strokeStyle = '#5a4026';
   ctx.lineWidth = 4;

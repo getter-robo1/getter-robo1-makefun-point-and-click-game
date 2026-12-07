@@ -14,18 +14,20 @@ matches belong to Old Bram, a fisherman who never forgets a favour.
 
 - **Click anywhere on the pier** — Mira walks there. Click a glowing ring
   while she is walking and she walks over and uses it at once.
-- **Three hotspots:** the Supply Crate (take the oil can), Old Bram (talk —
+- **Five hotspots:** the Supply Crate (take the oil can), Old Bram (talk —
   he gives you his matches, and his words change with what you have done),
-  and the Lantern Post (oil first, then a flame).
+  the Lantern Post (oil first, then a flame), the Mooring Rope (once the
+  lantern burns, untie it and the ferry visibly sails away), and the
+  Lighthouse (a quiet piece of the harbour's story).
 - **Inventory strip:** two objects — Oil Can and Matches. Click an item to
   select it, then click a hotspot to use it there. Wrong uses get a story
   answer, not silence.
-- **The puzzle is the story:** oil the dry lamp, strike a match, and the
-  ferry sails. Bram remembers everything: he greets you differently after
-  you oil the lantern, and waves you off when it burns.
-- **Sound:** gentle waves, a pickup chime, a match strike and a ferry horn —
-  all synthesized live with WebAudio. Press `M` to mute. Keys `1` / `2`
-  select inventory items, `Esc` deselects.
+- **The puzzle is the story:** oil the dry lamp, strike a match, untie the
+  rope, and the ferry sails. Bram remembers everything: he greets you
+  differently after you oil the lantern, and waves you off when it burns.
+- **Sound:** gentle waves, a pickup chime, a match strike, a creaking rope
+  and a ferry horn — all synthesized live with WebAudio. Press `M` to mute.
+  Keys `1` / `2` select inventory items, `Esc` deselects.
 
 **How to run**
 
@@ -43,12 +45,13 @@ cd game && python3 -m http.server 8080
 - `game/index.html` — the page, canvas only.
 - `game/src/main.js` — bootstrap and game loop.
 - `game/src/scene.js` — the painted dusk harbour (sky, sea, lighthouse,
-  pier, ferry, lantern post, crate).
+  pier, ferry, lantern post, crate, stars, fireflies, water ripples).
 - `game/src/character.js` — Mira's walk and Old Bram.
-- `game/src/hotspots.js` — the three usable hotspots and their markers.
+- `game/src/hotspots.js` — the five usable hotspots and their markers.
 - `game/src/dialogue.js` — every spoken line, and Bram's memory.
 - `game/src/inventory.js` — the inventory strip and its two objects.
-- `game/src/puzzle.js` — the puzzle state machine (oil, then flame).
+- `game/src/puzzle.js` — the puzzle state machine (oil, then flame, then
+  untie the rope and watch the ferry sail).
 - `game/src/input.js` — mouse, keyboard, and the cursor that says what
   answers back.
 - `game/src/audio.js` — synthesized waves, chimes, match and ferry horn.

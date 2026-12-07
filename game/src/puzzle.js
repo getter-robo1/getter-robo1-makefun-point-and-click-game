@@ -1,11 +1,12 @@
 // puzzle.js — the puzzle state machine. One story, one chain, no
-// combine-everything-with-everything: oil first, then a flame, and the
-// ferry sails. Every wrong use answers with a story line, not silence.
+// combine-everything-with-everything: oil first, then a flame, then untie
+// the rope so the ferry can sail. Every wrong use answers with a story
+// line, not silence.
 import { addItem, hasItem } from './inventory.js';
 import { bramLine, miraLines, say } from './dialogue.js';
 
 export function makeFlags() {
-  return { metBram: false, gotOil: false, oiled: false, lit: false, won: false };
+  return { metBram: false, gotOil: false, oiled: false, lit: false, untied: false, sailing: false, won: false };
 }
 
 export function bramMood(flags) {
@@ -69,17 +70,40 @@ export function useHotspot(game, hotspotId, used) {
         return false;
       }
       flags.lit = true;
-      flags.won = true;
       say(dialogue, 'Mira', L.lanternLit, 0);
       return true;
     }
     say(dialogue, 'Mira', flags.oiled ? L.lanternOiled : L.lanternDry);
     return false;
   }
+  if (hotspotId === 'rope') {
+    // Untying is a job for hands, not for an item: it works even while an
+    // item is selected, so the ending never stalls on a selected match.
+    if (flags.lit && !flags.untied) {
+      flags.untied = true;
+      flags.sailing = true;
+      say(dialogue, 'Mira', L.ropeUntied, 0);
+      return true;
+    }
+    if (used) {
+      say(dialogue, 'Mira', L.itemOnRope);
+      return false;
+    }
+    if (!flags.lit) {
+      say(dialogue, 'Mira', L.ropeBefore);
+      return false;
+    }
+    return false;
+  }
+  if (hotspotId === 'lighthouse') {
+    say(dialogue, 'Mira', L.lighthouse, 12000);
+    return false;
+  }
   return false;
 }
 
 export function objectiveLine(flags) {
+  if (flags.lit && !flags.untied) return 'The lantern burns! Untie the mooring rope so the ferry can sail.';
   if (flags.lit) return 'The lantern burns — the last ferry sails tonight!';
   if (flags.oiled) return 'The lantern is oiled. Strike a match and light it.';
   if (flags.gotOil) return 'Oil in hand. Now light the lantern — ask Bram for a flame.';
@@ -92,6 +116,7 @@ export function rememberedDeeds(flags) {
   if (flags.gotOil) deeds.push('took the oil from his crate');
   if (flags.oiled) deeds.push('oiled the lantern');
   if (flags.lit) deeds.push('lit the lantern');
+  if (flags.untied) deeds.push('untied the mooring rope');
   return deeds;
 }
 

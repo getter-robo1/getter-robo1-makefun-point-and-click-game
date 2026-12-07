@@ -1,13 +1,18 @@
 // Lantern of the Last Ferry — a point and click game entry (Node 22, standard
 // library only). The game is this directory's game/ folder: plain static files
 // a desktop browser loads offline (game/index.html and its ES modules, no
-// library and no network request). This program hands it in: it copies game/
+// library and no network request). Mira walks the pier, talks to Old Bram,
+// oils and lights the lantern, then unties the mooring rope so the last
+// ferry visibly sails away. This program hands it in: it copies game/
 // and screenshots/ from beside this file to /output and writes
 // /output/dossier.json, the summary the judge reads, with the vendored
 // make.fun library.
 //
 // Serve it locally with a static server over game/, then open index.html.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// Play it through: crate (oil), Bram (matches), oil on the lantern, matches
+// on the lantern, then the mooring rope — the ferry sails and the win panel
+// follows. Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for
+// /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
